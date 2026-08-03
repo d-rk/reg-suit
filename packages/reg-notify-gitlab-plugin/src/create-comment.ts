@@ -59,10 +59,18 @@ function longDescription(eventBody: CommentSeed) {
   return lines.join("\n");
 }
 
+export function hasNoVisualDifference({
+  failedItemsCount,
+  newItemsCount,
+  deletedItemsCount,
+}: Pick<CommentSeed, "failedItemsCount" | "newItemsCount" | "deletedItemsCount">): boolean {
+  return failedItemsCount === 0 && newItemsCount === 0 && deletedItemsCount === 0;
+}
+
 // NOTE: The following function is copied from /packages/reg-gh-app/src/pr-comment-fns.ts
 export function createCommentBody(eventBody: CommentSeed) {
   const lines: string[] = [];
-  if (eventBody.failedItemsCount === 0 && eventBody.newItemsCount === 0 && eventBody.deletedItemsCount === 0) {
+  if (hasNoVisualDifference(eventBody)) {
     lines.push(`:sparkles: :sparkles: **That's perfect, there is no visual difference!** :sparkles: :sparkles:`);
     if (eventBody.reportUrl) {
       lines.push("");

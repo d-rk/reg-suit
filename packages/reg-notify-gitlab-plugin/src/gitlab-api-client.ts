@@ -1,7 +1,10 @@
 export type ProjectIdType = number;
 export type MergeResuestIidType = number;
 export type NoteIdType = number;
-export type DiscussionIdType = number;
+// NOTE: GitLab discussion ids are SHA1 strings, not numbers. This was previously declared as
+// `number`, which was harmless while the id went unused, but auto-resolve interpolates it into
+// the resolve URL.
+export type DiscussionIdType = string;
 
 export type MergeRequestResource = {
   iid: MergeResuestIidType;
@@ -16,10 +19,13 @@ export type CommitResource = {
 export type NoteResouce = {
   id: NoteIdType;
   body: string;
+  resolvable?: boolean;
+  resolved?: boolean;
 };
 
 export type DiscussionResource = {
   id: DiscussionIdType;
+  individual_note: boolean;
   notes: NoteResouce[];
 };
 
@@ -62,6 +68,18 @@ export type PostMergeRequestDiscussionParams = {
   body: string;
 };
 
+export type GetMergeRequestDiscussionsParams = {
+  project_id: ProjectIdType;
+  merge_request_iid: MergeResuestIidType;
+};
+
+export type ResolveMergeRequestDiscussionParams = {
+  project_id: ProjectIdType;
+  merge_request_iid: MergeResuestIidType;
+  discussion_id: DiscussionIdType;
+  resolved: boolean;
+};
+
 export interface GitLabApiClient {
   getMergeRequests(params: GetMergeRequestsParams): Promise<MergeRequestResource[]>;
   putMergeRequest(params: PutMergeRequestParams): Promise<MergeRequestResource>;
@@ -70,6 +88,8 @@ export interface GitLabApiClient {
   postMergeRequestNote(params: PostMergeRequestNoteParams): Promise<NoteResouce>;
   putMergeRequestNote(params: PutMergeRequestNoteParams): Promise<NoteResouce>;
   postMergeRequestDiscussion(params: PostMergeRequestDiscussionParams): Promise<DiscussionResource>;
+  getMergeRequestDiscussions(params: GetMergeRequestDiscussionsParams): Promise<DiscussionResource[]>;
+  resolveMergeRequestDiscussion(params: ResolveMergeRequestDiscussionParams): Promise<DiscussionResource>;
 }
 
 export class DefaultGitLabApiClient implements GitLabApiClient {
@@ -188,6 +208,50 @@ export class DefaultGitLabApiClient implements GitLabApiClient {
         },
         body: JSON.stringify({
           body: params.body,
+        }),
+      },
+    );
+    if (400 <= res.status) {
+      throw new Error(`HTTP ${res.status}: Failed to request.`);
+    }
+
+    return res.json() as any as Promise<DiscussionResource>;
+  }
+
+  async getMergeRequestDiscussions(params: GetMergeRequestDiscussionsParams): Promise<DiscussionResource[]> {
+    const discussions: DiscussionResource[] = [];
+    let page = "1";
+    while (page !== "") {
+      const res = await fetch(
+        `${this._urlPrefix}/api/v4/projects/${params.project_id}/merge_requests/${params.merge_request_iid}/discussions?per_page=100&page=${page}`,
+        {
+          headers: {
+            "Private-Token": this._token,
+          },
+        },
+      );
+      if (400 <= res.status) {
+        throw new Error(`HTTP ${res.status}: Failed to request.`);
+      }
+      discussions.push(...((await res.json()) as any as DiscussionResource[]));
+      page = res.headers.get("x-next-page") ?? "";
+    }
+    return discussions;
+  }
+
+  async resolveMergeRequestDiscussion(
+    params: ResolveMergeRequestDiscussionParams,
+  ): Promise<DiscussionResource> {
+    const res = await fetch(
+      `${this._urlPrefix}/api/v4/projects/${params.project_id}/merge_requests/${params.merge_request_iid}/discussions/${params.discussion_id}`,
+      {
+        method: "PUT",
+        headers: {
+          "Private-Token": this._token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          resolved: params.resolved,
         }),
       },
     );

@@ -49,4 +49,18 @@ export class GitLabFixtureClient implements GitLabApiClient {
   }): Promise<DiscussionResource> {
     return this.loadFixtue<DiscussionResource>("postMergeRequestDiscussion");
   }
+  getMergeRequestDiscussions(_params: {
+    project_id: number;
+    merge_request_iid: number;
+  }): Promise<DiscussionResource[]> {
+    return this.loadFixtue<DiscussionResource[]>("getMergeRequestDiscussions");
+  }
+  resolveMergeRequestDiscussion(_params: {
+    project_id: number;
+    merge_request_iid: number;
+    discussion_id: string;
+    resolved: boolean;
+  }): Promise<DiscussionResource> {
+    return this.loadFixtue<DiscussionResource>("putMergeRequestDiscussion");
+  }
 }

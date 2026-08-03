@@ -9,6 +9,7 @@ export interface GitLabPluginOption {
   privateToken: string;
   commentTo?: "note" | "description" | "discussion";
   shortDescription?: boolean;
+  autoResolve?: boolean;
 }
 
 export class GitLabNotifierPlugin implements NotifierPlugin<GitLabPluginOption> {
@@ -21,6 +22,7 @@ export class GitLabNotifierPlugin implements NotifierPlugin<GitLabPluginOption> 
   private _token!: string | undefined;
   private _commentTo: "note" | "description" | "discussion" = "note";
   private _shortDescription?: boolean;
+  private _autoResolve = false;
 
   init(config: PluginCreateOptions<GitLabPluginOption>) {
     this._noEmit = config.noEmit;
@@ -28,6 +30,12 @@ export class GitLabNotifierPlugin implements NotifierPlugin<GitLabPluginOption> 
     this._token = config.options.privateToken;
     this._commentTo = config.options.commentTo || "note";
     this._shortDescription = config.options.shortDescription;
+    this._autoResolve = config.options.autoResolve === true;
+    if (config.options.autoResolve === true && this._commentTo !== "discussion") {
+      this._logger.warn(
+        `autoResolve only applies to commentTo: "discussion" (current: "${this._commentTo}") — ignoring it.`,
+      );
+    }
 
     const ciProjectUrl = process.env["CI_PROJECT_URL"];
     if (ciProjectUrl && !config.options.gitlabUrl) {
@@ -75,6 +83,7 @@ export class GitLabNotifierPlugin implements NotifierPlugin<GitLabPluginOption> 
         notifyParams: params,
         projectId: this._projectId,
         shortDescription: this._shortDescription,
+        autoResolve: this._autoResolve,
       });
     } else {
       await commentToMergeRequests({

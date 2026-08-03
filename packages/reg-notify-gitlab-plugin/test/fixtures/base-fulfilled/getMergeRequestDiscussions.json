@@ -1,0 +1,25 @@
+[
+  {
+    "id": "1f0e3dad99908345f7439f8ffabdffc4a5a8b1c9",
+    "individual_note": true,
+    "notes": [
+      {
+        "id": 86693121,
+        "body": "test comment",
+        "resolvable": false
+      }
+    ]
+  },
+  {
+    "id": "2301bd5907e55d703162ea8dd565ab51ca84781f",
+    "individual_note": false,
+    "notes": [
+      {
+        "id": 86702361,
+        "body": "<!-- reg-notify-gitlab-plugin posted -->\nupdated",
+        "resolvable": true,
+        "resolved": false
+      }
+    ]
+  }
+]
