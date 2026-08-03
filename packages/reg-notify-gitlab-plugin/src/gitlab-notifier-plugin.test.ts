@@ -56,7 +56,8 @@ test("logs the fork source banner with the autoResolve state", () => {
   const infoSpy = sinon.spy(logger, "info");
   new GitLabNotifierPlugin().init(createInitOptions({ commentTo: "discussion", autoResolve: true }, logger));
 
-  const banner = infoSpy.getCalls().map(c => String(c.args[0])).find(m => m.includes("github.com/d-rk/reg-suit"));
-  assert.ok(banner, "expected a log line containing 'github.com/d-rk/reg-suit'");
+  const banner = infoSpy.getCalls().map(c => String(c.args[0])).find(m => m.includes("running from fork:"));
+  assert.ok(banner, "expected a log line containing 'running from fork:'");
+  assert.equal(banner.includes("github.com/d-rk/reg-suit"), true);
   assert.equal(banner.includes("autoResolve: enabled"), true);
 });
