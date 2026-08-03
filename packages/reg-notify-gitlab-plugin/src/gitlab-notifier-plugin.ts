@@ -31,6 +31,7 @@ export class GitLabNotifierPlugin implements NotifierPlugin<GitLabPluginOption> 
     this._commentTo = config.options.commentTo || "note";
     this._shortDescription = config.options.shortDescription;
     this._autoResolve = config.options.autoResolve === true;
+    this._logger.info(`github.com/d-rk/reg-suit (autoResolve: ${this._autoResolve ? "enabled" : "disabled"})`);
     if (config.options.autoResolve === true && this._commentTo !== "discussion") {
       this._logger.warn(
         `autoResolve only applies to commentTo: "discussion" (current: "${this._commentTo}") — ignoring it.`,

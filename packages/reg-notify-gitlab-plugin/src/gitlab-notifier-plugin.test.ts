@@ -50,3 +50,13 @@ test("does not warn when autoResolve is enabled in discussion mode", () => {
 
   assert.equal(warnSpy.called, false);
 });
+
+test("logs the fork source banner with the autoResolve state", () => {
+  const logger = new RegLogger();
+  const infoSpy = sinon.spy(logger, "info");
+  new GitLabNotifierPlugin().init(createInitOptions({ commentTo: "discussion", autoResolve: true }, logger));
+
+  const banner = infoSpy.getCalls().map(c => String(c.args[0])).find(m => m.includes("github.com/d-rk/reg-suit"));
+  assert.ok(banner, "expected a log line containing 'github.com/d-rk/reg-suit'");
+  assert.equal(banner.includes("autoResolve: enabled"), true);
+});
