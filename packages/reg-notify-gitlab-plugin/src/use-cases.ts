@@ -278,10 +278,15 @@ export async function addDiscussionToMergeRequests({
               });
             }
           }
+        } finally {
           spinner.stop();
-        } catch (err) {
-          spinner.stop();
-          throw err;
+        }
+
+        if (!noEmit) {
+          logger.info(
+            (commentedDiscussion ? "Updated discussion on " : "Posted discussion to ") +
+              logger.colors.magenta(mr.web_url),
+          );
         }
 
         await syncDiscussionResolveState({
